@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mary's Portfolio - Full-page scrolling personal portfolio">
+  <title>Mary's Portfolio</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== CSS RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --font-heading: 'Playfair Display', serif;
+      --font-body: 'Inter', sans-serif;
+      --color-light: #ffffff;
+      --color-dark: #1a1a1a;
+      --color-accent: #f0a5a5;
+      --transition-timing: cubic-bezier(0.645, 0.045, 0.355, 1);
+    }
+
+    html {
+      overflow: hidden;
+      height: 100%;
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--color-light);
+      overflow: hidden;
+      height: 100vh;
+      background: var(--color-dark);
+    }
+
+    /* ===== PAGES WRAPPER ===== */
+    .pages-wrapper {
+      height: 100vh;
+      transition: transform 0.9s var(--transition-timing);
+      will-change: transform;
+    }
+
+    /* ===== SECTION BASE ===== */
+    .page-section {
+      height: 100vh;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Background image layer */
+    .page-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 1;
+    }
+
+    /* Overlay gradient */
+    .page-section::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+
+    /* Content layer */
+    .section-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 2rem;
+      max-width: 800px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    /* ===== SECTION BACKGROUNDS ===== */
+    .hero::before {
+      background-image: url('assets/pose_1.png');
+    }
+
+    .hero::after {
+      background: linear-gradient(135deg, rgba(26, 26, 26, 0.7) 0%, rgba(240, 165, 165, 0.3) 100%);
+    }
+
+    .about::before {
+      background-image: url('assets/pose_2.png');
+    }
+
+    .about::after {
+      background: linear-gradient(180deg, rgba(26, 26, 26, 0.75) 0%, rgba(58, 58, 58, 0.6) 100%);
+    }
+
+    .portfolio::before {
+      background-image: url('assets/pose_3.png');
+    }
+
+    .portfolio::after {
+      background: linear-gradient(225deg, rgba(26, 26, 26, 0.8) 0%, rgba(240, 165, 165, 0.4) 100%);
+    }
+
+    .contact::before {
+      background-image: url('assets/last_pose.png');
+    }
+
+    .contact::after {
+      background: linear-gradient(180deg, rgba(26, 26, 26, 0.85) 0%, rgba(240, 165, 165, 0.2) 100%);
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h1 {
+      font-family: var(--font-heading);
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      line-height: 1.6;
+      font-weight: 300;
+      opacity: 0.9;
+    }
+
+    .accent-text {
+      color: var(--color-accent);
+    }
+
+    /* ===== NAVIGATION DOTS ===== */
+    .nav-dots {
+      position: fixed;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .nav-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      padding: 0;
+    }
+
+    .nav-dot:hover {
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(1.2);
+    }
+
+    .nav-dot.active {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      transform: scale(1.3);
+    }
+
+    /* ===== SCROLL INDICATOR ===== */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0.7;
+      animation: bounce 2s infinite;
+    }
+
+    .scroll-indicator span {
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .scroll-arrow {
+      width: 24px;
+      height: 24px;
+      border-left: 2px solid var(--color-light);
+      border-bottom: 2px solid var(--color-light);
+      transform: rotate(-45deg);
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateX(-50%) translateY(0);
+      }
+      50% {
+        transform: translateX(-50%) translateY(-10px);
+      }
+    }
+
+    /* ===== BUTTONS & LINKS ===== */
+    .cta-button {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: 1rem 2.5rem;
+      background: var(--color-accent);
+      color: var(--color-dark);
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      border: 2px solid var(--color-accent);
+    }
+
+    .cta-button:hover {
+      background: transparent;
+      color: var(--color-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(240, 165, 165, 0.3);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .nav-dots {
+        right: 1rem;
+      }
+
+      .nav-dot {
+        width: 10px;
+        height: 10px;
+      }
+
+      .scroll-indicator {
+        bottom: 1rem;
+      }
+
+      h1 {
+        font-size: clamp(2.5rem, 10vw, 4rem);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Dots -->
+  <nav class="nav-dots" aria-label="Page navigation">
+    <button class="nav-dot active" data-index="0" aria-label="Go to Hero section"></button>
+    <button class="nav-dot" data-index="1" aria-label="Go to About section"></button>
+    <button class="nav-dot" data-index="2" aria-label="Go to Portfolio section"></button>
+    <button class="nav-dot" data-index="3" aria-label="Go to Contact section"></button>
+  </nav>
+
+  <!-- Pages Wrapper -->
+  <div class="pages-wrapper">
+
+    <!-- Section 1: Hero -->
+    <section class="page-section hero">
+      <div class="section-content">
+        <h1>Hello, I'm <span class="accent-text">Mary</span></h1>
+        <p>Creative Designer & Visual Storyteller</p>
+        <a href="#contact" class="cta-button">Get In Touch</a>
+      </div>
+      <div class="scroll-indicator">
+        <span>Scroll</span>
+        <div class="scroll-arrow"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: About -->
+    <section class="page-section about">
+      <div class="section-content">
+        <h2>About Me</h2>
+        <p>I'm a passionate designer who loves crafting beautiful digital experiences. With a keen eye for detail and a love for minimalist aesthetics, I transform ideas into compelling visual narratives that resonate with audiences.</p>
+      </div>
+    </section>
+
+    <!-- Section 3: Portfolio -->
+    <section class="page-section portfolio">
+      <div class="section-content">
+        <h2>My Work</h2>
+        <p>From branding to web design, I create cohesive visual identities that tell authentic stories. Each project is a unique journey of creativity, strategy, and attention to detail.</p>
+      </div>
+    </section>
+
+    <!-- Section 4: Contact -->
+    <section class="page-section contact">
+      <div class="section-content">
+        <h2>Let's Connect</h2>
+        <p>Have a project in mind? I'd love to hear about it. Let's collaborate and create something amazing together.</p>
+        <a href="mailto:hello@mary.com" class="cta-button">Say Hello</a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // ===== STATE & CONFIG =====
+      const sections = document.querySelectorAll('.page-section');
+      const navDots = document.querySelectorAll('.nav-dot');
+      const wrapper = document.querySelector('.pages-wrapper');
+      const totalSections = sections.length;
+      let currentSection = 0;
+      let isScrolling = false;
+
+      // ===== NAVIGATION FUNCTION =====
+      function goToSection(index) {
+        if (index < 0 || index >= totalSections || isScrolling) return;
+
+        isScrolling = true;
+        currentSection = index;
+
+        // Update transform
+        wrapper.style.transform = 'translateY(-' + (currentSection * 100) + 'vh)';
+
+        // Update nav dots
+        navDots.forEach(function(dot, i) {
+          dot.classList.toggle('active', i === currentSection);
+        });
+
+        // Hide scroll indicator after first scroll
+        if (currentSection > 0) {
+          const indicator = document.querySelector('.scroll-indicator');
+          if (indicator) indicator.style.opacity = '0';
+        }
+
+        // Reset scrolling flag
+        setTimeout(function() {
+          isScrolling = false;
+        }, 900);
+      }
+
+      // ===== MOUSE WHEEL =====
+      let wheelTimeout;
+      window.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        clearTimeout(wheelTimeout);
+
+        wheelTimeout = setTimeout(function() {
+          if (e.deltaY > 0) {
+            goToSection(currentSection + 1);
+          } else {
+            goToSection(currentSection - 1);
+          }
+        }, 50);
+      }, { passive: false });
+
+      // ===== KEYBOARD NAVIGATION =====
+      window.addEventListener('keydown', function(e) {
+        switch(e.key) {
+          case 'ArrowDown':
+          case 'PageDown':
+            e.preventDefault();
+            goToSection(currentSection + 1);
+            break;
+          case 'ArrowUp':
+          case 'PageUp':
+            e.preventDefault();
+            goToSection(currentSection - 1);
+            break;
+          case 'Home':
+            e.preventDefault();
+            goToSection(0);
+            break;
+          case 'End':
+            e.preventDefault();
+            goToSection(totalSections - 1);
+            break;
+        }
+      });
+
+      // ===== TOUCH NAVIGATION =====
+      let touchStartY = 0;
+      let touchEndY = 0;
+
+      window.addEventListener('touchstart', function(e) {
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      window.addEventListener('touchend', function(e) {
+        touchEndY = e.changedTouches[0].screenY;
+        handleSwipe();
+      }, { passive: true });
+
+      function handleSwipe() {
+        const swipeThreshold = 50;
+        const diff = touchStartY - touchEndY;
+
+        if (Math.abs(diff) > swipeThreshold) {
+          if (diff > 0) {
+            goToSection(currentSection + 1);
+          } else {
+            goToSection(currentSection - 1);
+          }
+        }
+      }
+
+      // ===== NAV DOTS CLICK =====
+      navDots.forEach(function(dot) {
+        dot.addEventListener('click', function() {
+          const index = parseInt(dot.getAttribute('data-index'), 10);
+          goToSection(index);
+        });
+      });
+
+      // ===== SMOOTH LINK NAVIGATION =====
+      document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+        anchor.addEventListener('click', function(e) {
+          e.preventDefault();
+          const target = e.target.getAttribute('href');
+          if (target === '#contact') {
+            goToSection(3);
+          }
+        });
+      });
+
+    })();
+  </script>
+
+</body>
+</html>

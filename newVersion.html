@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet" />
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream:    #F7F3EE;
+    --blush:    #E8C9B8;
+    --dusk:     #8E7B71;
+    --midnight: #1A1614;
+    --gold:     #C9A97A;
+    --white:    #FFFFFF;
+
+    --display: 'Cormorant Garamond', Georgia, serif;
+    --body:    'Jost', sans-serif;
+
+    --ease: cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+    overflow-y: scroll;
+    height: 100%;
+    font-size: 16px;
+  }
+
+  body {
+    background: var(--midnight);
+    color: var(--cream);
+    font-family: var(--body);
+    font-weight: 300;
+    height: 100%;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    scroll-snap-align: start;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  /* ── PHOTO BACKGROUNDS ── */
+  .bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    transform: scale(1.06);
+    transition: transform 1.4s var(--ease), opacity 0.8s ease;
+    will-change: transform;
+  }
+
+  .section.active .bg {
+    transform: scale(1);
+  }
+
+  .bg-1 { background-image: url('pose_1.png'); background-position: center 15%; }
+  .bg-2 { background-image: url('pose_2.png'); background-position: 65% center; }
+  .bg-3 { background-image: url('pose_3.png'); background-position: 30% center; }
+  .bg-4 { background-image: url('last_pose.png'); background-position: center 20%; }
+
+  /* ── OVERLAYS ── */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Section 1: dark vignette left + soft right fade */
+  .overlay-1 {
+    background:
+      linear-gradient(to right, rgba(20,15,12,0.78) 0%, rgba(20,15,12,0.30) 45%, rgba(20,15,12,0.0) 70%),
+      linear-gradient(to bottom, rgba(20,15,12,0.15) 0%, rgba(20,15,12,0.0) 40%, rgba(20,15,12,0.45) 100%);
+  }
+
+  /* Section 2: right-side text safe zone */
+  .overlay-2 {
+    background:
+      linear-gradient(to left, rgba(15,10,8,0.82) 0%, rgba(15,10,8,0.35) 50%, rgba(15,10,8,0.0) 72%),
+      linear-gradient(to bottom, rgba(15,10,8,0.2) 0%, rgba(15,10,8,0.0) 35%, rgba(15,10,8,0.5) 100%);
+  }
+
+  /* Section 3: soft centre burn with top/bottom bars */
+  .overlay-3 {
+    background:
+      linear-gradient(to bottom,
+        rgba(12,8,6,0.65) 0%,
+        rgba(12,8,6,0.0) 30%,
+        rgba(12,8,6,0.0) 60%,
+        rgba(12,8,6,0.7) 100%
+      );
+  }
+
+  /* Section 4: full romantic dusk wash */
+  .overlay-4 {
+    background:
+      linear-gradient(160deg, rgba(10,6,4,0.5) 0%, rgba(10,6,4,0.85) 100%),
+      linear-gradient(to bottom, rgba(10,6,4,0.0) 0%, rgba(10,6,4,0.6) 100%);
+  }
+
+  /* ── CONTENT WRAPPERS ── */
+  .content {
+    position: relative;
+    z-index: 2;
+    padding: clamp(32px, 6vw, 80px);
+    width: 100%;
+    opacity: 0;
+    transition: opacity 0.9s ease 0.3s, transform 0.9s var(--ease) 0.3s;
+  }
+
+  .section.active .content { opacity: 1; }
+
+  /* ── SECTION 1: LEFT-ALIGNED HERO ── */
+  .s1 .content {
+    max-width: 520px;
+    transform: translateY(24px);
+  }
+  .section.active .s1 .content { transform: translateY(0); }
+
+  .eyebrow {
+    font-family: var(--body);
+    font-weight: 200;
+    font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--blush);
+    margin-bottom: 1.4rem;
+    opacity: 0;
+    transition: opacity 0.7s ease 0.7s;
+  }
+  .section.active .eyebrow { opacity: 1; }
+
+  .display-name {
+    font-family: var(--display);
+    font-size: clamp(4rem, 11vw, 9rem);
+    font-weight: 300;
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    color: var(--white);
+    margin-bottom: 2rem;
+  }
+
+  .display-name em {
+    font-style: italic;
+    color: var(--blush);
+  }
+
+  .tagline {
+    font-family: var(--body);
+    font-weight: 200;
+    font-size: clamp(0.8rem, 1.5vw, 1rem);
+    letter-spacing: 0.12em;
+    color: var(--cream);
+    opacity: 0.8;
+    max-width: 320px;
+    line-height: 1.8;
+  }
+
+  .gold-line {
+    display: block;
+    width: 48px;
+    height: 1px;
+    background: var(--gold);
+    margin: 2rem 0;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.9s, width 0.8s ease 0.9s;
+    width: 0;
+  }
+  .section.active .gold-line { opacity: 1; width: 48px; }
+
+  /* scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 1s ease 1.5s;
+  }
+  .section.active .scroll-hint { opacity: 1; }
+  .scroll-hint span {
+    font-size: 0.58rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--blush);
+    opacity: 0.7;
+  }
+  .scroll-hint .line-anim {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: lineDown 1.8s ease-in-out infinite;
+  }
+  @keyframes lineDown {
+    0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+    50%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    51%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+    100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+  }
+
+  /* ── SECTION 2: RIGHT-ALIGNED ABOUT ── */
+  .s2 .content {
+    max-width: 460px;
+    margin-left: auto;
+    transform: translateX(24px);
+    text-align: right;
+  }
+  .section.active .s2 .content { transform: translateX(0); }
+  .s2 .gold-line { margin-left: auto; }
+
+  .about-heading {
+    font-family: var(--display);
+    font-size: clamp(2.4rem, 6vw, 4.8rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--white);
+    margin-bottom: 1.6rem;
+  }
+  .about-heading em {
+    font-style: italic;
+    color: var(--blush);
+  }
+
+  .about-body {
+    font-weight: 200;
+    font-size: clamp(0.82rem, 1.5vw, 0.95rem);
+    line-height: 2;
+    color: var(--cream);
+    opacity: 0.85;
+    margin-bottom: 1.4rem;
+  }
+
+  .profession-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid rgba(201,169,122,0.4);
+    padding: 8px 20px;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 1rem;
+  }
+  .profession-badge::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  /* ── SECTION 3: CENTERED ADVENTURE ── */
+  .s3 .content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    transform: translateY(28px);
+  }
+  .section.active .s3 .content { transform: translateY(0); }
+
+  .s3-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--blush);
+    margin-bottom: 1.6rem;
+  }
+
+  .s3-headline {
+    font-family: var(--display);
+    font-size: clamp(3rem, 8vw, 7.5rem);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--white);
+    max-width: 800px;
+  }
+  .s3-headline em {
+    font-style: italic;
+    color: var(--blush);
+  }
+
+  .s3-traits {
+    display: flex;
+    gap: clamp(20px, 4vw, 56px);
+    margin-top: 2.8rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .trait {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .section.active .trait:nth-child(1) { opacity: 1; transform: none; transition-delay: 0.6s; }
+  .section.active .trait:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.8s; }
+  .section.active .trait:nth-child(3) { opacity: 1; transform: none; transition-delay: 1.0s; }
+  .section.active .trait:nth-child(4) { opacity: 1; transform: none; transition-delay: 1.2s; }
+
+  .trait-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.9;
+  }
+  .trait-word {
+    font-family: var(--display);
+    font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream);
+  }
+
+  .s3-divider {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    margin-top: 2.6rem;
+    opacity: 0;
+    transition: opacity 0.8s ease 1.4s;
+  }
+  .section.active .s3-divider { opacity: 1; }
+
+  /* ── SECTION 4: SPLIT CLOSING ── */
+  .s4 .content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(20px, 4vw, 60px);
+    align-items: end;
+    padding-bottom: clamp(50px, 8vh, 90px);
+    transform: translateY(20px);
+  }
+  .section.active .s4 .content { transform: translateY(0); }
+
+  .s4-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .s4-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.85;
+  }
+
+  .s4-quote {
+    font-family: var(--display);
+    font-size: clamp(2rem, 5vw, 4.2rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--white);
+  }
+  .s4-quote em {
+    font-style: italic;
+    color: var(--blush);
+  }
+
+  .s4-right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  .s4-message {
+    font-weight: 200;
+    font-size: clamp(0.8rem, 1.4vw, 0.92rem);
+    line-height: 2;
+    color: var(--cream);
+    opacity: 0.8;
+    max-width: 300px;
+  }
+
+  .s4-signature {
+    font-family: var(--display);
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--blush);
+    letter-spacing: 0.04em;
+    margin-top: 6px;
+  }
+
+  /* ── NAV DOTS ── */
+  .nav-dots {
+    position: fixed;
+    right: clamp(16px, 3vw, 36px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(247,243,238,0.3);
+    cursor: pointer;
+    transition: background 0.4s ease, transform 0.4s ease;
+    border: none;
+    padding: 0;
+  }
+  .dot.active {
+    background: var(--gold);
+    transform: scale(1.5);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 680px) {
+    .s4 .content {
+      grid-template-columns: 1fr;
+    }
+    .s4-right {
+      text-align: left;
+      align-items: flex-start;
+    }
+    .s2 .content {
+      text-align: left;
+      margin-left: 0;
+    }
+    .s2 .gold-line { margin-left: 0; }
+    .profession-badge { align-self: flex-start; }
+  }
+
+  @media (max-width: 480px) {
+    .display-name { font-size: clamp(3rem, 16vw, 5rem); }
+    .s3-traits { gap: 16px; }
+  }
+
+  /* ── REDUCED MOTION ── */
+  @media (prefers-reduced-motion: reduce) {
+    .bg, .content, .trait, .gold-line, .scroll-hint, .s3-divider, .eyebrow {
+      transition: none !important;
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV DOTS -->
+<nav class="nav-dots" aria-label="Section navigation">
+  <button class="dot active" aria-label="Go to section 1" data-index="0"></button>
+  <button class="dot" aria-label="Go to section 2" data-index="1"></button>
+  <button class="dot" aria-label="Go to section 3" data-index="2"></button>
+  <button class="dot" aria-label="Go to section 4" data-index="3"></button>
+</nav>
+
+<!-- ── SECTION 1: HERO ── -->
+<section class="section s1 active" id="s0">
+  <div class="bg bg-1"></div>
+  <div class="overlay overlay-1"></div>
+  <div class="content">
+    <p class="eyebrow">A portrait in light &amp; language</p>
+    <h1 class="display-name">Ma<em>ry</em></h1>
+    <span class="gold-line"></span>
+    <p class="tagline">Where the sea meets stillness,<br>and kindness becomes a language of its own.</p>
+  </div>
+  <div class="scroll-hint">
+    <span>Discover</span>
+    <div class="line-anim"></div>
+  </div>
+</section>
+
+<!-- ── SECTION 2: ABOUT ── -->
+<section class="section s2" id="s1">
+  <div class="bg bg-2"></div>
+  <div class="overlay overlay-2"></div>
+  <div class="content">
+    <p class="eyebrow">Who she is</p>
+    <h2 class="about-heading">Words are<br>her <em>world.</em></h2>
+    <span class="gold-line"></span>
+    <p class="about-body">
+      Mary moves between English and Turkish with the same quiet ease she carries through life — naturally, gracefully, without effort. A gifted translator, she doesn't just bridge languages; she bridges people, cultures, and the spaces between words that no dictionary can reach.
+    </p>
+    <p class="about-body">
+      She is warm the way morning light is warm. Kind without announcement. The kind of person who makes every room — and every conversation — feel unhurried and safe.
+    </p>
+    <div class="profession-badge">English · Turkish Translator</div>
+  </div>
+</section>
+
+<!-- ── SECTION 3: ADVENTURE ── -->
+<section class="section s3" id="s2">
+  <div class="bg bg-3"></div>
+  <div class="overlay overlay-3"></div>
+  <div class="content">
+    <p class="s3-kicker">Her spirit</p>
+    <h2 class="s3-headline">Born for<br><em>open skies.</em></h2>
+    <div class="s3-traits">
+      <div class="trait">
+        <span class="trait-label">I</span>
+        <span class="trait-word">Kind</span>
+      </div>
+      <div class="trait">
+        <span class="trait-label">II</span>
+        <span class="trait-word">Adventurous</span>
+      </div>
+      <div class="trait">
+        <span class="trait-label">III</span>
+        <span class="trait-word">Graceful</span>
+      </div>
+      <div class="trait">
+        <span class="trait-label">IV</span>
+        <span class="trait-word">Warm</span>
+      </div>
+    </div>
+    <div class="s3-divider"></div>
+  </div>
+</section>
+
+<!-- ── SECTION 4: CLOSING ── -->
+<section class="section s4" id="s3">
+  <div class="bg bg-4"></div>
+  <div class="overlay overlay-4"></div>
+  <div class="content">
+    <div class="s4-left">
+      <span class="s4-label">A final thought</span>
+      <h2 class="s4-quote">Some people<br>make the world<br><em>softer.</em></h2>
+      <span class="gold-line"></span>
+    </div>
+    <div class="s4-right">
+      <p class="s4-message">
+        She wanders beaches at golden hour as if she belongs to them. She speaks in two languages and listens in every one. In a world that moves too fast, Mary is a reason to pause — and feel something real.
+      </p>
+      <p class="s4-signature">— Mary</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const sections = Array.from(document.querySelectorAll('.section'));
+  const dots     = Array.from(document.querySelectorAll('.dot'));
+  let current    = 0;
+  let isScrolling = false;
+  const THROTTLE  = 900; // ms between scroll jumps
+
+  function goTo(index) {
+    if (index < 0 || index >= sections.length) return;
+    sections[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = index;
+    sections[current].classList.add('active');
+    dots[current].classList.add('active');
+    sections[current].scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Dot clicks
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => goTo(+dot.dataset.index));
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowUp'   || e.key === 'PageUp')   { e.preventDefault(); goTo(current - 1); }
+  });
+
+  // Wheel navigation (throttled)
+  let wheelAccum = 0;
+  document.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (isScrolling) return;
+    wheelAccum += e.deltaY;
+    if (Math.abs(wheelAccum) < 60) return;
+    const dir = wheelAccum > 0 ? 1 : -1;
+    wheelAccum = 0;
+    isScrolling = true;
+    goTo(current + dir);
+    setTimeout(() => { isScrolling = false; }, THROTTLE);
+  }, { passive: false });
+
+  // Touch swipe
+  let touchStartY = 0;
+  document.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const delta = touchStartY - e.changedTouches[0].clientY;
+    if (Math.abs(delta) < 40) return;
+    if (isScrolling) return;
+    isScrolling = true;
+    goTo(current + (delta > 0 ? 1 : -1));
+    setTimeout(() => { isScrolling = false; }, THROTTLE);
+  }, { passive: true });
+
+  // IntersectionObserver to sync dots when user scrolls natively
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = sections.indexOf(entry.target);
+        if (idx !== current) {
+          sections[current].classList.remove('active');
+          dots[current].classList.remove('active');
+          current = idx;
+          sections[current].classList.add('active');
+          dots[current].classList.add('active');
+        }
+      }
+    });
+  }, { threshold: 0.55 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
